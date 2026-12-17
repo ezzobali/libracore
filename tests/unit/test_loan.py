@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID
 
 import pytest
@@ -92,3 +92,101 @@ def test_returned_loan_is_not_overdue(loan: Loan) -> None:
 
 def test_loan_is_not_overdue_before_due_date(loan: Loan) -> None:
     assert loan.is_overdue(date(2026, 1, 15)) is False
+
+
+@pytest.mark.parametrize(
+    ("field", "invalid_value", "error_message"),
+    [
+        ("book", "not a book", "Loan book must be a Book entity."),
+        ("reader", "not a reader", "Loan reader must be a Reader entity."),
+        ("period", "not a period", "Loan period must be a LoanPeriod value object."),
+    ],
+)
+def test_loan_rejects_invalid_entity_types(
+    book: Book,
+    reader: Reader,
+    loan_period: LoanPeriod,
+    field: str,
+    invalid_value: str,
+    error_message: str,
+) -> None:
+    values = {
+        "book": book,
+        "reader": reader,
+        "period": loan_period,
+    }
+    values[field] = invalid_value
+
+    with pytest.raises(TypeError, match=error_message):
+        Loan(**values)
+
+
+@pytest.mark.parametrize(
+    "invalid_date",
+    [
+        "2026-01-15",
+        datetime(2026, 1, 15),
+    ],
+)
+def test_loan_rejects_invalid_return_date(
+    loan: Loan,
+    invalid_date: object,
+) -> None:
+    with pytest.raises(TypeError):
+        loan.return_book(invalid_date)
+
+
+@pytest.mark.parametrize(
+    "invalid_date",
+    [
+        "2026-02-01",
+        datetime(2026, 2, 1),
+    ],
+)
+def test_loan_rejects_invalid_reference_date(
+    loan: Loan,
+    invalid_date: object,
+) -> None:
+    with pytest.raises(TypeError):
+        loan.is_overdue(invalid_date)
+
+
+def test_loans_with_same_id_are_equal(
+    book: Book,
+    reader: Reader,
+    loan_period: LoanPeriod,
+) -> None:
+    loan_id = UUID("00000000-0000-0000-0000-000000000001")
+
+    first = Loan(book, reader, loan_period, id=loan_id)
+    second = Loan(book, reader, loan_period, id=loan_id)
+
+    assert first == second
+
+
+def test_loans_with_different_ids_are_not_equal(
+    loan: Loan,
+    book: Book,
+    reader: Reader,
+    loan_period: LoanPeriod,
+) -> None:
+    another = Loan(book, reader, loan_period)
+
+    assert loan != another
+
+
+def test_loan_is_not_equal_to_another_type(loan: Loan) -> None:
+    assert loan.__eq__(object()) is NotImplemented
+
+
+def test_equal_loans_have_same_hash(
+    book: Book,
+    reader: Reader,
+    loan_period: LoanPeriod,
+) -> None:
+    loan_id = UUID("00000000-0000-0000-0000-000000000001")
+
+    first = Loan(book, reader, loan_period, id=loan_id)
+    second = Loan(book, reader, loan_period, id=loan_id)
+
+    assert hash(first) == hash(second)
