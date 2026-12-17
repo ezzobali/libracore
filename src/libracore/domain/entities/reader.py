@@ -38,3 +38,26 @@ class Reader:
 
     def __hash__(self) -> int:
         return hash(self.id)
+
+    def update_details(
+        self,
+        first_name: str,
+        last_name: str,
+        email: Email,
+    ) -> None:
+        """Update the reader's personal information."""
+        if not isinstance(email, Email):
+            raise TypeError("email must be an Email instance")
+
+        normalized_first_name = first_name.strip()
+        normalized_last_name = last_name.strip()
+
+        if not normalized_first_name:
+            raise ValueError("first_name cannot be empty")
+
+        if not normalized_last_name:
+            raise ValueError("last_name cannot be empty")
+
+        self.first_name = normalized_first_name
+        self.last_name = normalized_last_name
+        self.email = email

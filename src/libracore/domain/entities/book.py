@@ -27,3 +27,25 @@ class Book:
 
     def restore(self) -> None:
         self.is_archived = False
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Book):
+            return NotImplemented
+        return self.id == other.id
+
+    def __hash__(self) -> int:
+        return hash(self.id)
+
+    def update_details(self, title: str, author: str) -> None:
+        """Update the book's descriptive information."""
+        normalized_title = title.strip()
+        normalized_author = author.strip()
+
+        if not normalized_title:
+            raise ValueError("title cannot be empty")
+
+        if not normalized_author:
+            raise ValueError("author cannot be empty")
+
+        self.title = normalized_title
+        self.author = normalized_author

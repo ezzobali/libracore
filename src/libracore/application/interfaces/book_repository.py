@@ -19,8 +19,5 @@ class BookRepository(Protocol):
     def update(self, book: Book) -> None:
         """Update an existing book."""
 
-    def delete(self, book_id: UUID) -> None:
-        """Delete a book by its identifier."""
-
     def search(self, query: str) -> list[Book]:
         """Search books by title or author."""

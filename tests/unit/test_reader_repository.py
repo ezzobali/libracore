@@ -13,7 +13,6 @@ def test_reader_repository_defines_required_methods() -> None:
         "get_by_id",
         "get_all",
         "update",
-        "delete",
         "get_by_email",
     }
 

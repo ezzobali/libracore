@@ -20,8 +20,5 @@ class ReaderRepository(Protocol):
     def update(self, reader: Reader) -> None:
         """Update an existing reader."""
 
-    def delete(self, reader_id: UUID) -> None:
-        """Delete a reader by its identifier."""
-
     def get_by_email(self, email: Email) -> Reader | None:
         """Retrieve a reader by email address."""

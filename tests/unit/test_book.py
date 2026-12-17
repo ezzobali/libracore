@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -77,3 +77,73 @@ def test_book_can_be_restored() -> None:
     book.restore()
 
     assert book.is_archived is False
+
+
+def test_books_with_same_id_are_equal():
+    book_id = uuid4()
+
+    book1 = Book(
+        title="Clean Code",
+        author="Robert C. Martin",
+        id=book_id,
+    )
+    book2 = Book(
+        title="Different Title",
+        author="Different Author",
+        id=book_id,
+    )
+
+    assert book1 == book2
+
+
+def test_books_with_different_ids_are_not_equal():
+    book1 = Book("Clean Code", "Robert C. Martin")
+    book2 = Book("Clean Code", "Robert C. Martin")
+
+    assert book1 != book2
+
+
+def test_books_with_same_id_have_same_hash():
+    book_id = uuid4()
+
+    book1 = Book("Clean Code", "Robert C. Martin", id=book_id)
+    book2 = Book("Different Title", "Different Author", id=book_id)
+
+    assert hash(book1) == hash(book2)
+
+
+def test_book_is_not_equal_to_another_entity_type():
+    book = Book("Clean Code", "Robert C. Martin")
+
+    assert book != object()
+
+
+def test_update_details_changes_book_information():
+    book = Book("Clean Code", "Robert C. Martin")
+
+    book.update_details(
+        title="The Pragmatic Programmer",
+        author="David Thomas",
+    )
+
+    assert book.title == "The Pragmatic Programmer"
+    assert book.author == "David Thomas"
+
+
+@pytest.mark.parametrize(
+    ("title", "author"),
+    [
+        ("", "Robert C. Martin"),
+        ("Clean Code", ""),
+        ("   ", "Robert C. Martin"),
+        ("Clean Code", "   "),
+    ],
+)
+def test_update_details_rejects_empty_values(title, author):
+    book = Book("Clean Code", "Robert C. Martin")
+
+    with pytest.raises(ValueError):
+        book.update_details(title=title, author=author)
+
+    assert book.title == "Clean Code"
+    assert book.author == "Robert C. Martin"

@@ -93,3 +93,52 @@ def test_reader_can_be_restored() -> None:
     reader.restore()
 
     assert reader.is_archived is False
+
+
+def test_update_details_changes_reader_information():
+    reader = Reader(
+        first_name="John",
+        last_name="Doe",
+        email=Email("john@example.com"),
+    )
+
+    reader.update_details(
+        first_name="Jane",
+        last_name="Smith",
+        email=Email("jane@example.com"),
+    )
+
+    assert reader.first_name == "Jane"
+    assert reader.last_name == "Smith"
+    assert reader.email == Email("jane@example.com")
+
+
+@pytest.mark.parametrize(
+    ("first_name", "last_name"),
+    [
+        ("", "Doe"),
+        ("John", ""),
+        ("   ", "Doe"),
+        ("John", "   "),
+    ],
+)
+def test_update_details_rejects_empty_names(first_name, last_name):
+    reader = Reader("John", "Doe", Email("john@example.com"))
+
+    with pytest.raises(ValueError):
+        reader.update_details(
+            first_name=first_name,
+            last_name=last_name,
+            email=Email("jane@example.com"),
+        )
+
+
+def test_update_details_rejects_invalid_email_type():
+    reader = Reader("John", "Doe", Email("john@example.com"))
+
+    with pytest.raises(TypeError):
+        reader.update_details(
+            first_name="Jane",
+            last_name="Smith",
+            email="jane@example.com",
+        )

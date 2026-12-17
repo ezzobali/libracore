@@ -13,7 +13,6 @@ def test_book_repository_defines_required_methods() -> None:
         "get_by_id",
         "get_all",
         "update",
-        "delete",
         "search",
     }
 
