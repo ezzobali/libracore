@@ -1,4 +1,6 @@
-from libracore.application.interfaces.reader_repository import ReaderRepository
+from collections.abc import Callable
+
+from libracore.application.interfaces.unit_of_work import UnitOfWork
 from libracore.domain.entities.reader import Reader
 from libracore.domain.value_objects.email import Email
 
@@ -6,8 +8,11 @@ from libracore.domain.value_objects.email import Email
 class CreateReader:
     """Use case responsible for creating a reader."""
 
-    def __init__(self, reader_repository: ReaderRepository) -> None:
-        self._reader_repository = reader_repository
+    def __init__(
+        self,
+        unit_of_work_factory: Callable[[], UnitOfWork],
+    ) -> None:
+        self._unit_of_work_factory = unit_of_work_factory
 
     def execute(
         self,
@@ -21,6 +26,8 @@ class CreateReader:
             email=Email(email),
         )
 
-        self._reader_repository.add(reader)
+        with self._unit_of_work_factory() as uow:
+            uow.readers.add(reader)
+            uow.commit()
 
         return reader

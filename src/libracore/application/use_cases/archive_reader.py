@@ -1,25 +1,31 @@
+from collections.abc import Callable
 from uuid import UUID
 
 from libracore.application.exceptions.reader_not_found_error import (
     ReaderNotFoundError,
 )
-from libracore.application.interfaces.reader_repository import ReaderRepository
+from libracore.application.interfaces.unit_of_work import UnitOfWork
 from libracore.domain.entities.reader import Reader
 
 
 class ArchiveReader:
     """Use case responsible for archiving a reader."""
 
-    def __init__(self, reader_repository: ReaderRepository) -> None:
-        self._reader_repository = reader_repository
+    def __init__(
+        self,
+        unit_of_work_factory: Callable[[], UnitOfWork],
+    ) -> None:
+        self._unit_of_work_factory = unit_of_work_factory
 
     def execute(self, reader_id: UUID) -> Reader:
-        reader = self._reader_repository.get_by_id(reader_id)
+        with self._unit_of_work_factory() as uow:
+            reader = uow.readers.get_by_id(reader_id)
 
-        if reader is None:
-            raise ReaderNotFoundError(f"Reader with id {reader_id} was not found.")
+            if reader is None:
+                raise ReaderNotFoundError(f"Reader with id {reader_id} was not found.")
 
-        reader.archive()
-        self._reader_repository.update(reader)
+            reader.archive()
+            uow.readers.update(reader)
+            uow.commit()
 
-        return reader
+            return reader

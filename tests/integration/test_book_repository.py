@@ -3,6 +3,7 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from libracore.domain.entities.book import Book
+from libracore.domain.value_objects.isbn import ISBN
 from libracore.infrastructure.persistence.book_repository import (
     BookRepositorySqlAlchemy,
 )
@@ -182,5 +183,45 @@ def test_search_finds_books_by_author() -> None:
         results = repository.search("Martin")
 
         assert len(results) == 1
+
+    database.dispose()
+
+
+def test_isbn_is_persisted_and_reconstructed_correctly() -> None:
+    database = Database("sqlite:///:memory:")
+    Base.metadata.create_all(database.engine)
+
+    isbn = ISBN("978-3-030-93841-3")
+    book = Book(
+        title="Artificial Intelligence and Machine Learning",
+        author="Luis A. Leiva",
+        isbn=isbn,
+    )
+
+    with database.session_factory() as session:
+        repository = BookRepositorySqlAlchemy(session)
+
+        # Persist the book.
+        repository.add(book)
+        session.commit()
+
+        # Verify the raw ISBN value stored in SQLite.
+        persisted_book = session.get(BookModel, book.id)
+
+        assert persisted_book is not None
+        assert persisted_book.isbn == "9783030938413"
+
+        # Verify reconstruction through get_by_id().
+        retrieved_book = repository.get_by_id(book.id)
+
+        assert retrieved_book is not None
+        assert retrieved_book.isbn == isbn
+        assert retrieved_book.isbn.value == "9783030938413"
+
+        # Verify reconstruction through get_all().
+        books = repository.get_all()
+
+        assert len(books) == 1
+        assert books[0].isbn == isbn
 
     database.dispose()

@@ -1,44 +1,55 @@
-from unittest.mock import create_autospec
+from unittest.mock import Mock, create_autospec
 
 import pytest
 
 from libracore.application.interfaces.reader_repository import ReaderRepository
+from libracore.application.interfaces.unit_of_work import UnitOfWork
 from libracore.application.use_cases.list_readers import ListReaders
 from libracore.domain.entities.reader import Reader
 from libracore.domain.value_objects.email import Email
 
 
 @pytest.fixture
-def reader_repository():
-    return create_autospec(ReaderRepository, instance=True)
+def unit_of_work():
+    uow = create_autospec(UnitOfWork, instance=True)
+    uow.__enter__.return_value = uow
+    uow.readers = create_autospec(ReaderRepository, instance=True)
+    return uow
 
 
 @pytest.fixture
-def list_readers(reader_repository):
-    return ListReaders(reader_repository)
+def unit_of_work_factory(unit_of_work):
+    return Mock(return_value=unit_of_work)
 
 
-def test_returns_all_readers(reader_repository, list_readers):
+@pytest.fixture
+def list_readers(unit_of_work_factory):
+    return ListReaders(unit_of_work_factory)
+
+
+def test_returns_all_readers(unit_of_work, list_readers):
     readers = [
         Reader("John", "Doe", Email("john@example.com")),
         Reader("Jane", "Smith", Email("jane@example.com")),
     ]
-    reader_repository.get_all.return_value = readers
+    unit_of_work.readers.get_all.return_value = readers
 
     result = list_readers.execute()
 
     assert result == readers
     assert len(result) == 2
-    reader_repository.get_all.assert_called_once_with()
+    unit_of_work.readers.get_all.assert_called_once_with()
+    unit_of_work.commit.assert_not_called()
 
 
 def test_returns_empty_list_when_no_readers_exist(
-    reader_repository,
+    unit_of_work,
     list_readers,
 ):
-    reader_repository.get_all.return_value = []
+    unit_of_work.readers.get_all.return_value = []
 
     result = list_readers.execute()
 
     assert result == []
-    reader_repository.get_all.assert_called_once_with()
+    unit_of_work.readers.get_all.assert_called_once_with()
+    unit_of_work.commit.assert_not_called()

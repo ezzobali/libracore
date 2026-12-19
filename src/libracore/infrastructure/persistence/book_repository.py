@@ -20,7 +20,7 @@ class BookRepositorySqlAlchemy(BookRepository):
             id=book.id,
             title=book.title,
             author=book.author,
-            isbn=str(book.isbn) if book.isbn else None,
+            isbn=book.isbn.value if book.isbn else None,
             is_archived=book.is_archived,
         )
         self.session.add(model)
@@ -62,7 +62,7 @@ class BookRepositorySqlAlchemy(BookRepository):
 
         model.title = book.title
         model.author = book.author
-        model.isbn = str(book.isbn) if book.isbn is not None else None
+        model.isbn = book.isbn.value if book.isbn is not None else None
         model.is_archived = book.is_archived
 
     def search(self, query: str) -> list[Book]:

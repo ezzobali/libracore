@@ -1,5 +1,5 @@
 from datetime import date
-from unittest.mock import create_autospec
+from unittest.mock import Mock, create_autospec
 from uuid import uuid4
 
 import pytest
@@ -14,6 +14,7 @@ from libracore.application.interfaces.book_repository import BookRepository
 from libracore.application.interfaces.clock import Clock
 from libracore.application.interfaces.loan_repository import LoanRepository
 from libracore.application.interfaces.reader_repository import ReaderRepository
+from libracore.application.interfaces.unit_of_work import UnitOfWork
 from libracore.application.use_cases.create_loan import CreateLoan
 from libracore.domain.entities.book import Book
 from libracore.domain.entities.loan import Loan
@@ -28,18 +29,18 @@ from libracore.domain.value_objects.loan_period import LoanPeriod
 
 
 @pytest.fixture
-def book_repository():
-    return create_autospec(BookRepository, instance=True)
+def unit_of_work():
+    uow = create_autospec(UnitOfWork, instance=True)
+    uow.__enter__.return_value = uow
+    uow.books = create_autospec(BookRepository, instance=True)
+    uow.readers = create_autospec(ReaderRepository, instance=True)
+    uow.loans = create_autospec(LoanRepository, instance=True)
+    return uow
 
 
 @pytest.fixture
-def reader_repository():
-    return create_autospec(ReaderRepository, instance=True)
-
-
-@pytest.fixture
-def loan_repository():
-    return create_autospec(LoanRepository, instance=True)
+def unit_of_work_factory(unit_of_work):
+    return Mock(return_value=unit_of_work)
 
 
 @pytest.fixture
@@ -55,38 +56,17 @@ def loan_policy():
 
 
 @pytest.fixture
-def create_loan(
-    book_repository,
-    reader_repository,
-    loan_repository,
-    loan_policy,
-    clock,
-):
-    return CreateLoan(
-        book_repository,
-        reader_repository,
-        loan_repository,
-        loan_policy,
-        clock,
-    )
+def create_loan(unit_of_work_factory, loan_policy, clock):
+    return CreateLoan(unit_of_work_factory, loan_policy, clock)
 
 
-def test_creates_loan_successfully(
-    create_loan,
-    book_repository,
-    reader_repository,
-    loan_repository,
-):
+def test_creates_loan_successfully(unit_of_work, create_loan):
     book = Book(title="Clean Code", author="Robert C. Martin")
-    reader = Reader(
-        first_name="John",
-        last_name="Doe",
-        email=Email("john@example.com"),
-    )
+    reader = Reader("John", "Doe", Email("john@example.com"))
 
-    book_repository.get_by_id.return_value = book
-    reader_repository.get_by_id.return_value = reader
-    loan_repository.get_active_by_book_id.return_value = None
+    unit_of_work.books.get_by_id.return_value = book
+    unit_of_work.readers.get_by_id.return_value = reader
+    unit_of_work.loans.get_active_by_book_id.return_value = None
 
     result = create_loan.execute(book.id, reader.id)
 
@@ -97,100 +77,67 @@ def test_creates_loan_successfully(
     assert result.period.due_date == date(2027, 1, 16)
     assert result.returned_at is None
 
-    loan_repository.add.assert_called_once_with(result)
+    unit_of_work.loans.add.assert_called_once_with(result)
+    unit_of_work.commit.assert_called_once()
 
 
-def test_rejects_nonexistent_book(
-    create_loan,
-    book_repository,
-    loan_repository,
-):
-    book_repository.get_by_id.return_value = None
+def test_rejects_nonexistent_book(unit_of_work, create_loan):
+    unit_of_work.books.get_by_id.return_value = None
 
     with pytest.raises(BookNotFoundError):
         create_loan.execute(uuid4(), uuid4())
 
-    loan_repository.add.assert_not_called()
+    unit_of_work.loans.add.assert_not_called()
+    unit_of_work.commit.assert_not_called()
 
 
-def test_rejects_nonexistent_reader(
-    create_loan,
-    book_repository,
-    reader_repository,
-    loan_repository,
-):
+def test_rejects_nonexistent_reader(unit_of_work, create_loan):
     book = Book(title="Clean Code", author="Robert C. Martin")
-    book_repository.get_by_id.return_value = book
-    reader_repository.get_by_id.return_value = None
+    unit_of_work.books.get_by_id.return_value = book
+    unit_of_work.readers.get_by_id.return_value = None
 
     with pytest.raises(ReaderNotFoundError):
         create_loan.execute(book.id, uuid4())
 
-    loan_repository.add.assert_not_called()
+    unit_of_work.loans.add.assert_not_called()
+    unit_of_work.commit.assert_not_called()
 
 
-def test_rejects_archived_book(
-    create_loan,
-    book_repository,
-    reader_repository,
-    loan_repository,
-):
+def test_rejects_archived_book(unit_of_work, create_loan):
     book = Book(title="Clean Code", author="Robert C. Martin")
     book.archive()
+    reader = Reader("John", "Doe", Email("john@example.com"))
 
-    reader = Reader(
-        first_name="John",
-        last_name="Doe",
-        email=Email("john@example.com"),
-    )
-
-    book_repository.get_by_id.return_value = book
-    reader_repository.get_by_id.return_value = reader
-    loan_repository.get_active_by_book_id.return_value = None
+    unit_of_work.books.get_by_id.return_value = book
+    unit_of_work.readers.get_by_id.return_value = reader
+    unit_of_work.loans.get_active_by_book_id.return_value = None
 
     with pytest.raises(ArchivedEntityError):
         create_loan.execute(book.id, reader.id)
 
-    loan_repository.add.assert_not_called()
+    unit_of_work.loans.add.assert_not_called()
+    unit_of_work.commit.assert_not_called()
 
 
-def test_rejects_archived_reader(
-    create_loan,
-    book_repository,
-    reader_repository,
-    loan_repository,
-):
+def test_rejects_archived_reader(unit_of_work, create_loan):
     book = Book(title="Clean Code", author="Robert C. Martin")
-
-    reader = Reader(
-        first_name="John",
-        last_name="Doe",
-        email=Email("john@example.com"),
-    )
+    reader = Reader("John", "Doe", Email("john@example.com"))
     reader.archive()
 
-    book_repository.get_by_id.return_value = book
-    reader_repository.get_by_id.return_value = reader
-    loan_repository.get_active_by_book_id.return_value = None
+    unit_of_work.books.get_by_id.return_value = book
+    unit_of_work.readers.get_by_id.return_value = reader
+    unit_of_work.loans.get_active_by_book_id.return_value = None
 
     with pytest.raises(ArchivedEntityError):
         create_loan.execute(book.id, reader.id)
 
-    loan_repository.add.assert_not_called()
+    unit_of_work.loans.add.assert_not_called()
+    unit_of_work.commit.assert_not_called()
 
 
-def test_rejects_book_with_active_loan(
-    create_loan,
-    book_repository,
-    reader_repository,
-    loan_repository,
-):
+def test_rejects_book_with_active_loan(unit_of_work, create_loan):
     book = Book(title="Clean Code", author="Robert C. Martin")
-    reader = Reader(
-        first_name="John",
-        last_name="Doe",
-        email=Email("john@example.com"),
-    )
+    reader = Reader("John", "Doe", Email("john@example.com"))
 
     existing_loan = Loan(
         book=book,
@@ -201,11 +148,12 @@ def test_rejects_book_with_active_loan(
         ),
     )
 
-    book_repository.get_by_id.return_value = book
-    reader_repository.get_by_id.return_value = reader
-    loan_repository.get_active_by_book_id.return_value = existing_loan
+    unit_of_work.books.get_by_id.return_value = book
+    unit_of_work.readers.get_by_id.return_value = reader
+    unit_of_work.loans.get_active_by_book_id.return_value = existing_loan
 
     with pytest.raises(BookNotAvailableError):
         create_loan.execute(book.id, reader.id)
 
-    loan_repository.add.assert_not_called()
+    unit_of_work.loans.add.assert_not_called()
+    unit_of_work.commit.assert_not_called()

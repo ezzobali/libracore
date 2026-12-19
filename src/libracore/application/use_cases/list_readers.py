@@ -1,12 +1,18 @@
-from libracore.application.interfaces.reader_repository import ReaderRepository
+from collections.abc import Callable
+
+from libracore.application.interfaces.unit_of_work import UnitOfWork
 from libracore.domain.entities.reader import Reader
 
 
 class ListReaders:
     """Use case responsible for retrieving all readers."""
 
-    def __init__(self, reader_repository: ReaderRepository) -> None:
-        self._reader_repository = reader_repository
+    def __init__(
+        self,
+        unit_of_work_factory: Callable[[], UnitOfWork],
+    ) -> None:
+        self._unit_of_work_factory = unit_of_work_factory
 
     def execute(self) -> list[Reader]:
-        return self._reader_repository.get_all()
+        with self._unit_of_work_factory() as uow:
+            return uow.readers.get_all()

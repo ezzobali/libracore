@@ -4,6 +4,8 @@ from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.engine.interfaces import DBAPIConnection
 from sqlalchemy.orm import sessionmaker
 
+from libracore.infrastructure.persistence.models import Base
+
 
 class Database:
     """Manage the database engine and session factory."""
@@ -34,3 +36,7 @@ class Database:
     def dispose(self) -> None:
         """Dispose of the database engine."""
         self.engine.dispose()
+
+    def create_tables(self) -> None:
+        """Create all database tables."""
+        Base.metadata.create_all(self.engine)

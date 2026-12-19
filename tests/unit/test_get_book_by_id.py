@@ -1,41 +1,52 @@
-from unittest.mock import create_autospec
+from unittest.mock import Mock, create_autospec
 from uuid import uuid4
 
 import pytest
 
 from libracore.application.interfaces.book_repository import BookRepository
+from libracore.application.interfaces.unit_of_work import UnitOfWork
 from libracore.application.use_cases.get_book_by_id import GetBookById
 from libracore.domain.entities.book import Book
 
 
 @pytest.fixture
-def book_repository():
-    return create_autospec(BookRepository, instance=True)
+def unit_of_work():
+    uow = create_autospec(UnitOfWork, instance=True)
+    uow.__enter__.return_value = uow
+    uow.books = create_autospec(BookRepository, instance=True)
+    return uow
 
 
 @pytest.fixture
-def get_book_by_id(book_repository):
-    return GetBookById(book_repository)
+def unit_of_work_factory(unit_of_work):
+    return Mock(return_value=unit_of_work)
 
 
-def test_returns_book_when_it_exists(book_repository, get_book_by_id):
+@pytest.fixture
+def get_book_by_id(unit_of_work_factory):
+    return GetBookById(unit_of_work_factory)
+
+
+def test_returns_book_when_it_exists(unit_of_work, get_book_by_id):
     book = Book(title="Clean Code", author="Robert C. Martin")
-    book_repository.get_by_id.return_value = book
+    unit_of_work.books.get_by_id.return_value = book
 
     result = get_book_by_id.execute(book.id)
 
     assert result == book
-    book_repository.get_by_id.assert_called_once_with(book.id)
+    unit_of_work.books.get_by_id.assert_called_once_with(book.id)
+    unit_of_work.commit.assert_not_called()
 
 
 def test_returns_none_when_book_does_not_exist(
-    book_repository,
+    unit_of_work,
     get_book_by_id,
 ):
     book_id = uuid4()
-    book_repository.get_by_id.return_value = None
+    unit_of_work.books.get_by_id.return_value = None
 
     result = get_book_by_id.execute(book_id)
 
     assert result is None
-    book_repository.get_by_id.assert_called_once_with(book_id)
+    unit_of_work.books.get_by_id.assert_called_once_with(book_id)
+    unit_of_work.commit.assert_not_called()

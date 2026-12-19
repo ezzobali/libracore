@@ -1,4 +1,6 @@
-from libracore.application.interfaces.book_repository import BookRepository
+from collections.abc import Callable
+
+from libracore.application.interfaces.unit_of_work import UnitOfWork
 from libracore.domain.entities.book import Book
 from libracore.domain.value_objects.isbn import ISBN
 
@@ -6,8 +8,11 @@ from libracore.domain.value_objects.isbn import ISBN
 class CreateBook:
     """Use case responsible for creating a book."""
 
-    def __init__(self, book_repository: BookRepository) -> None:
-        self._book_repository = book_repository
+    def __init__(
+        self,
+        unit_of_work_factory: Callable[[], UnitOfWork],
+    ) -> None:
+        self._unit_of_work_factory = unit_of_work_factory
 
     def execute(
         self,
@@ -21,6 +26,8 @@ class CreateBook:
             isbn=isbn,
         )
 
-        self._book_repository.add(book)
+        with self._unit_of_work_factory() as uow:
+            uow.books.add(book)
+            uow.commit()
 
         return book

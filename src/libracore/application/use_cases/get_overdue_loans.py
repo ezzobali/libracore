@@ -1,5 +1,7 @@
+from collections.abc import Callable
+
 from libracore.application.interfaces.clock import Clock
-from libracore.application.interfaces.loan_repository import LoanRepository
+from libracore.application.interfaces.unit_of_work import UnitOfWork
 from libracore.domain.entities.loan import Loan
 
 
@@ -8,12 +10,13 @@ class GetOverdueLoans:
 
     def __init__(
         self,
-        loan_repository: LoanRepository,
+        unit_of_work_factory: Callable[[], UnitOfWork],
         clock: Clock,
     ) -> None:
-        self.loan_repository = loan_repository
+        self.unit_of_work_factory = unit_of_work_factory
         self.clock = clock
 
     def execute(self) -> list[Loan]:
         """Return all overdue loans as of today."""
-        return self.loan_repository.get_overdue(self.clock.today())
+        with self.unit_of_work_factory() as uow:
+            return uow.loans.get_overdue(self.clock.today())
