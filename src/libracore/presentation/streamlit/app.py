@@ -1,3 +1,4 @@
+
 """Streamlit application entry point."""
 
 import streamlit as st
@@ -17,17 +18,38 @@ def get_application_container() -> ApplicationContainer:
 
 
 def main() -> None:
+    """Run the LibraCore multipage application."""
     st.set_page_config(
         page_title="LibraCore",
         page_icon="📚",
         layout="wide",
     )
 
-    get_application_container()  # container = get_application_container()
+    get_application_container()
 
-    st.title("LibraCore")
-    st.write("Library Management System")
-    st.success("Application infrastructure initialized successfully.")
+    books_page = st.Page(
+        "pages/books.py",
+        title="Books",
+        icon="📚",
+        default=True,
+    )
+
+    readers_page = st.Page(
+        "pages/readers.py",
+        title="Readers",
+        icon="👥",
+    )
+
+    navigation = st.navigation(
+        {
+            "Library Management": [
+                books_page,
+                readers_page,
+            ],
+        }
+    )
+
+    navigation.run()
 
 
 if __name__ == "__main__":
