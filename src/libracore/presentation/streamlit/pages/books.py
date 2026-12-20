@@ -24,8 +24,15 @@ def render_books_page(use_cases: BookUseCases) -> None:
     if "success_message" in st.session_state:
         st.success(st.session_state.pop("success_message"))
 
+    st.divider()
+
     catalogue_tab, create_tab, update_tab, administration_tab = st.tabs(
-        ["📖 Catalogue", "➕ Add a book", "✏️ Edit a book", "⚙️ Administration"]
+        [
+            "📖 Catalogue",
+            "➕ Add a book",
+            "✏️ Edit a book",
+            "⚙️ Administration",
+        ]
     )
 
     with catalogue_tab:
@@ -38,13 +45,21 @@ def render_books_page(use_cases: BookUseCases) -> None:
         render_update_book_form(use_cases)
 
     with administration_tab:
+        st.subheader("Book administration")
+        st.caption("Manage archived books and catalogue records.")
+
         render_archive_book_form(use_cases)
+
         st.divider()
+
         render_restore_book_form(use_cases)
 
 
 def render_books_catalogue(use_cases: BookUseCases) -> None:
     """Render the searchable books catalogue."""
+
+    st.subheader("Library catalogue")
+    st.caption("Browse and search all registered books.")
 
     search_query = st.text_input(
         "Search books",
@@ -66,35 +81,56 @@ def render_books_catalogue(use_cases: BookUseCases) -> None:
         st.info("No books found.")
         return
 
-    st.write(f"**{len(books)} book(s) found**")
+    st.caption(f"{len(books)} book(s) found")
 
     for book in books:
         with st.container(border=True):
             st.subheader(book.title)
-            st.write(f"Author: {book.author}")
+            st.write(f"**Author:** {book.author}")
 
             if book.isbn:
                 st.caption(f"ISBN: {book.isbn.value}")
 
-            st.caption(f"ID: {book.id}")
-
             if book.is_archived:
                 st.warning("Archived")
             else:
-                st.success("Available in catalogue")
+                st.markdown(
+                    (
+                        '<div class="lc-status lc-status--success">'
+                        "Active in catalogue"
+                        "</div>"
+                    ),
+                    unsafe_allow_html=True,
+                )
+
+            with st.expander("Book details"):
+                st.caption(f"Book ID: {book.id}")
 
 
 def render_create_book_form(use_cases: BookUseCases) -> None:
     """Render the form used to create a book."""
 
     st.subheader("Add a new book")
+    st.caption("Register a new book in your library catalogue.")
 
-    with st.form("create_book_form"):
-        title = st.text_input("Title")
-        author = st.text_input("Author")
-        isbn_value = st.text_input("ISBN (optional)")
+    with st.container(border=True), st.form("create_book_form"):
+        title = st.text_input(
+            "Title",
+            placeholder="Enter the book title",
+        )
+        author = st.text_input(
+            "Author",
+            placeholder="Enter the author's name",
+        )
+        isbn_value = st.text_input(
+            "ISBN (optional)",
+            placeholder="Enter the ISBN",
+        )
 
-        submitted = st.form_submit_button("Create book")
+        submitted = st.form_submit_button(
+            "Create book",
+            use_container_width=True,
+        )
 
     if submitted:
         try:
@@ -119,6 +155,7 @@ def render_update_book_form(use_cases: BookUseCases) -> None:
     """Render the form used to update an existing book."""
 
     st.subheader("Update a book")
+    st.caption("Select a book and update its information.")
 
     books = use_cases.list_books.execute()
 
@@ -138,11 +175,20 @@ def render_update_book_form(use_cases: BookUseCases) -> None:
 
     selected_book = books_by_id[selected_book_id]
 
-    with st.form("update_book_form"):
-        title = st.text_input("Title", value=selected_book.title)
-        author = st.text_input("Author", value=selected_book.author)
+    with st.container(border=True), st.form("update_book_form"):
+        title = st.text_input(
+            "Title",
+            value=selected_book.title,
+        )
+        author = st.text_input(
+            "Author",
+            value=selected_book.author,
+        )
 
-        submitted = st.form_submit_button("Update book")
+        submitted = st.form_submit_button(
+            "Update book",
+            use_container_width=True,
+        )
 
     if submitted:
         try:
@@ -165,6 +211,7 @@ def render_archive_book_form(use_cases: BookUseCases) -> None:
     """Render the form used to archive a book."""
 
     st.subheader("Archive a book")
+    st.caption("Remove a book from the active catalogue.")
 
     books = [book for book in use_cases.list_books.execute() if not book.is_archived]
 
@@ -185,9 +232,17 @@ def render_archive_book_form(use_cases: BookUseCases) -> None:
 
     selected_book = books_by_id[selected_book_id]
 
-    with st.form("archive_book_form"):
-        st.warning(f"You are about to archive '{selected_book.title}'.")
-        submitted = st.form_submit_button("Archive book")
+    with st.container(border=True), st.form("archive_book_form"):
+        st.markdown(
+            f'<div class="lc-status lc-status--warning">'
+            f"You are about to archive '{selected_book.title}'."
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+        submitted = st.form_submit_button(
+            "Archive book",
+            use_container_width=True,
+        )
 
     if submitted:
         try:
@@ -206,6 +261,7 @@ def render_restore_book_form(use_cases: BookUseCases) -> None:
     """Render the form used to restore an archived book."""
 
     st.subheader("Restore an archived book")
+    st.caption("Return an archived book to the active catalogue.")
 
     books = use_cases.list_books.execute()
 
@@ -228,8 +284,12 @@ def render_restore_book_form(use_cases: BookUseCases) -> None:
 
     selected_book = books_by_id[selected_book_id]
 
-    with st.form("restore_book_form"):
-        submitted = st.form_submit_button("Restore book")
+    with st.container(border=True), st.form("restore_book_form"):
+        st.write(f"Restore **{selected_book.title}**?")
+        submitted = st.form_submit_button(
+            "Restore book",
+            use_container_width=True,
+        )
 
     if submitted:
         try:
@@ -246,8 +306,10 @@ def render_restore_book_form(use_cases: BookUseCases) -> None:
 
 def main() -> None:
     """Initialize and render the books page."""
+
     container = get_application_container()
     use_cases = create_book_use_cases(container)
+
     render_books_page(use_cases)
 
 

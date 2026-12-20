@@ -1,0 +1,204 @@
+
+:root {
+    --background: #171D19;
+    --surface: #222B25;
+    --surface-secondary: #2B352E;
+    --primary: #8DB99A;
+    --primary-hover: #A5CBAF;
+    --accent: #D0AD70;
+    --text: #E9E9DF;
+    --text-secondary: #A6B0A7;
+    --border: #39453C;
+    --success: #83B99A;
+    --danger: #E58B85;
+    --warning: #D0AD70;
+}
+
+.stApp {
+    background-color: var(--background);
+    color: var(--text);
+}
+
+[data-testid="stHeader"] {
+    background-color: var(--background);
+}
+
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div:first-child {
+    background-color: #202922;
+    border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebar"] p {
+    color: var(--text);
+}
+
+h1, h2, h3 {
+    color: var(--primary);
+    font-weight: 650;
+}
+
+p, label, span {
+    color: var(--text);
+}
+
+[data-testid="stMetric"] {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--text-secondary);
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--primary);
+}
+
+/* Buttons */
+
+.stButton > button,
+.stFormSubmitButton > button,
+[data-testid="stFormSubmitButton"] button {
+    background-color: #D0AD70 !important;
+    color: #171D19 !important;
+    border: 1px solid #E4C58E !important;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-weight: 700;
+}
+
+.stButton > button *,
+.stFormSubmitButton > button * {
+    color: #171D19 !important;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background-color: #E4C58E !important;
+    border-color: #F0D9AE !important;
+}
+
+.stButton > button:disabled,
+.stFormSubmitButton > button:disabled {
+    background-color: #51594F !important;
+    color: #D0D5CC !important;
+    border-color: #51594F !important;
+    opacity: 0.7;
+}
+
+/* Inputs */
+
+.stTextInput input,
+.stTextArea textarea,
+.stNumberInput input {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.stSelectbox div[data-baseweb="select"] > div {
+    background-color: var(--surface);
+    border-color: var(--border);
+    border-radius: 8px;
+    color: var(--text);
+}
+
+/* Tables */
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    background-color: var(--surface);
+    border-radius: 10px;
+}
+
+/* Tabs */
+
+.stTabs [data-baseweb="tab"] {
+    color: var(--text-secondary);
+}
+
+.stTabs [aria-selected="true"] {
+    color: var(--primary);
+    border-bottom-color: var(--accent);
+}
+
+/* Dividers */
+
+hr {
+    border-color: var(--border);
+}
+
+/* Expanders */
+
+[data-testid="stExpander"] {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary * {
+    color: var(--text);
+}
+
+[data-testid="stExpander"] summary:hover {
+    background-color: var(--surface-secondary);
+}
+
+/* General bordered containers */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: var(--border);
+    color: var(--text);
+}
+/* ==========================================
+   LIBRACORE - CUSTOM STATUS MESSAGES
+   ========================================== */
+
+.lc-status {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    opacity: 1 !important;
+}
+
+.lc-status--success {
+    background-color: #244832 !important;
+    border: 1px solid #5B9B6A !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+.lc-status--warning {
+    background-color: #49391F !important;
+    border: 1px solid #B18A4A !important;
+    color: #FFE3A8 !important;
+    -webkit-text-fill-color: #FFE3A8 !important;
+}
+
+.lc-status--info {
+    background-color: #253B4A !important;
+    border: 1px solid #527D9B !important;
+    color: #D7EEFF !important;
+    -webkit-text-fill-color: #D7EEFF !important;
+}
+/* Info alerts - Dark mode */
+[data-testid="stAlert"][kind="info"] {
+    background-color: #253B4A !important;
+    border: 1px solid #527D9B !important;
+}
+
+[data-testid="stAlert"][kind="info"] *,
+[data-testid="stAlert"][kind="info"] p {
+    color: #D7EEFF !important;
+    -webkit-text-fill-color: #D7EEFF !important;
+}

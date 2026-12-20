@@ -1,0 +1,138 @@
+
+:root {
+    --background: #F6F4EE;
+    --surface: #FFFFFF;
+    --surface-secondary: #EEECE4;
+    --primary: #285943;
+    --primary-hover: #1D4532;
+    --accent: #B18A4A;
+    --text: #26332B;
+    --text-secondary: #788078;
+    --border: #E5E1D6;
+    --success: #327653;
+    --danger: #B94A48;
+    --warning: #B18A4A;
+}
+
+.stApp {
+    background-color: var(--background);
+    color: var(--text);
+}
+
+[data-testid="stHeader"] {
+    background-color: var(--background);
+}
+
+[data-testid="stSidebar"] {
+    background-color: #EAE9DF;
+    border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    background-color: #EAE9DF;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    color: var(--text);
+}
+
+h1, h2, h3 {
+    color: var(--primary);
+    font-weight: 650;
+}
+
+p, label, span {
+    color: var(--text);
+}
+
+[data-testid="stMetric"] {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--text-secondary);
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--primary);
+}
+
+.stButton > button {
+    background-color: var(--primary);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.stButton > button:hover {
+    background-color: var(--primary-hover);
+    color: #FFFFFF;
+    border: none;
+}
+
+.stTextInput input,
+.stTextArea textarea,
+.stNumberInput input {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.stSelectbox div[data-baseweb="select"] > div {
+    background-color: var(--surface);
+    border-color: var(--border);
+    border-radius: 8px;
+}
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    background-color: var(--surface);
+    border-radius: 10px;
+}
+
+.stTabs [data-baseweb="tab"] {
+    color: var(--text-secondary);
+}
+
+.stTabs [aria-selected="true"] {
+    color: var(--primary);
+    border-bottom-color: var(--accent);
+}
+
+hr {
+    border-color: var(--border);
+}
+
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+[data-testid="stExpander"] {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+
+/* Alerts and status messages */
+
+[data-testid="stAlert"] {
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px;
+}
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+    color: var(--text) !important;
+}
+
