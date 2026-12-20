@@ -11,7 +11,15 @@ class Database:
     """Manage the database engine and session factory."""
 
     def __init__(self, database_url: str) -> None:
-        self.engine: Engine = create_engine(database_url)
+        engine_options = {}
+
+        if database_url.startswith("sqlite"):
+            engine_options["connect_args"] = {"check_same_thread": False}
+
+        self.engine: Engine = create_engine(
+            database_url,
+            **engine_options,
+        )
 
         if database_url.startswith("sqlite"):
             self._enable_sqlite_foreign_keys()

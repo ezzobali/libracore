@@ -1,4 +1,4 @@
-from sqlalchemy import Engine, inspect
+from sqlalchemy import Engine, inspect, text
 from sqlalchemy.orm import Session
 
 from libracore.infrastructure.persistence.database import Database
@@ -41,5 +41,17 @@ def test_database_creates_all_tables() -> None:
         expected_tables = set(Base.metadata.tables.keys())
 
         assert actual_tables == expected_tables
+    finally:
+        database.dispose()
+
+
+def test_database_enables_sqlite_foreign_keys() -> None:
+    database = Database("sqlite:///:memory:")
+
+    try:
+        with database.engine.connect() as connection:
+            result = connection.execute(text("PRAGMA foreign_keys")).scalar_one()
+
+        assert result == 1
     finally:
         database.dispose()

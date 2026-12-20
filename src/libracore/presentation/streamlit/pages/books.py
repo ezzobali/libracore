@@ -6,7 +6,7 @@ from libracore.application.exceptions.book_not_found_error import (
     BookNotFoundError,
 )
 from libracore.domain.value_objects.isbn import ISBN
-from libracore.presentation.streamlit.app import (
+from libracore.presentation.streamlit.container import (
     get_application_container,
 )
 from libracore.presentation.streamlit.dependencies import (

@@ -12,9 +12,7 @@ from libracore.domain.value_objects.email import Email
 from libracore.domain.value_objects.isbn import ISBN
 from libracore.domain.value_objects.loan_period import LoanPeriod
 from libracore.infrastructure.persistence.models import (
-    BookModel,
     LoanModel,
-    ReaderModel,
 )
 
 
@@ -50,11 +48,8 @@ class LoanRepositorySqlAlchemy(LoanRepository):
         return [self._to_domain(model) for model in models]
 
     def _to_domain(self, model: LoanModel) -> Loan:
-        book_model = self.session.get(BookModel, model.book_id)
-        reader_model = self.session.get(ReaderModel, model.reader_id)
-
-        if book_model is None or reader_model is None:
-            raise LookupError("Loan references a missing book or reader.")
+        book_model = model.book
+        reader_model = model.reader
 
         book = Book(
             title=book_model.title,

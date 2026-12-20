@@ -1,24 +1,13 @@
-
 """Streamlit application entry point."""
 
 import streamlit as st
 
-from libracore.bootstrap import (
-    ApplicationContainer,
-    create_application_container,
+from libracore.presentation.streamlit.container import (
+    get_application_container,
 )
-from libracore.config import Settings
-
-
-@st.cache_resource
-def get_application_container() -> ApplicationContainer:
-    """Create and cache the application container."""
-    settings = Settings.from_environment()
-    return create_application_container(settings)
 
 
 def main() -> None:
-    """Run the LibraCore multipage application."""
     st.set_page_config(
         page_title="LibraCore",
         page_icon="📚",
@@ -27,11 +16,17 @@ def main() -> None:
 
     get_application_container()
 
+    dashboard_page = st.Page(
+        "pages/dashboard.py",
+        title="Dashboard",
+        icon="📊",
+        default=True,
+    )
+
     books_page = st.Page(
         "pages/books.py",
         title="Books",
         icon="📚",
-        default=True,
     )
 
     readers_page = st.Page(
@@ -40,12 +35,16 @@ def main() -> None:
         icon="👥",
     )
 
+    loans_page = st.Page("pages/loans.py", title="Loans", icon="📖")
+
     navigation = st.navigation(
         {
             "Library Management": [
+                dashboard_page,
                 books_page,
                 readers_page,
-            ],
+                loans_page,
+            ]
         }
     )
 

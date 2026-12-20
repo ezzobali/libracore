@@ -2,7 +2,12 @@ from datetime import date
 from uuid import UUID, uuid4
 
 from sqlalchemy import Boolean, Date, ForeignKey, Index, String, Uuid, text
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    mapped_column,
+    relationship,
+)
 
 
 class Base(DeclarativeBase):
@@ -85,3 +90,6 @@ class LoanModel(Base):
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     due_date: Mapped[date] = mapped_column(Date, nullable=False)
     returned_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+    book: Mapped[BookModel] = relationship(lazy="joined")
+    reader: Mapped[ReaderModel] = relationship(lazy="joined")

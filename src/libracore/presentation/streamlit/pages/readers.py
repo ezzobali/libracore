@@ -2,7 +2,9 @@
 
 import streamlit as st
 
-from libracore.presentation.streamlit.app import get_application_container
+from libracore.presentation.streamlit.container import (
+    get_application_container,
+)
 from libracore.presentation.streamlit.dependencies import (
     ReaderUseCases,
     create_reader_use_cases,
