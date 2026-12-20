@@ -1,65 +1,114 @@
-﻿# 📚 LibraCore
+﻿# LibraCore
 
-**A professional Library Management System built with Python.**
+**A Library Management System built with Python, Streamlit, and Clean Architecture.**
 
-LibraCore is a portfolio project designed to demonstrate software engineering best practices through a practical library management application.
+LibraCore is a software engineering portfolio project that demonstrates how to design and build a maintainable application using modern Python practices.
 
-The project emphasizes clean code, maintainable architecture, domain modeling, and automated testing.
+It provides a library management interface for managing books, readers, loans, returns, and overdue items. The project emphasizes domain modeling, separation of concerns, automated testing, and maintainable software design.
 
-## 🎯 Project Goals
+## Features
 
-LibraCore aims to demonstrate practical application of:
+### Book Management
+- Create, update, archive, and restore books.
+- Browse the book catalogue.
+- Search books by title or author.
+- Track book availability.
+- Support ISBN validation.
 
-- **Domain-Driven Design (DDD)** — Modeling the library domain and its business rules.
-- **Clean Architecture** — Separating business logic from infrastructure and presentation.
-- **SOLID Principles** — Building maintainable and extensible software.
-- **Test-Driven Development (TDD)** — Developing features through automated tests.
-- **Software Craftsmanship** — Prioritizing code quality, readability, and simplicity.
+### Reader Management
+- Register and update readers.
+- Archive and restore reader records.
+- Browse and search readers.
+- Validate and normalize email addresses.
 
-## ✨ Planned Features
+### Loan Management
+- Create and manage book loans.
+- Process book returns.
+- Prevent multiple active loans for the same book.
+- Track active and overdue loans.
+- View borrowing history by reader or book.
 
-- Book management and search.
-- Reader management.
-- Book borrowing and returns.
-- Book availability tracking.
-- Overdue loan monitoring.
-- Borrowing history.
+### Dashboard
+- View library statistics.
+- Monitor active readers and loans.
+- Track overdue loans.
+- See available books and recent borrowing activity.
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python 3.12+ | Core programming language |
 | Streamlit | User interface |
-| SQLAlchemy 2.x | Database access |
+| SQLAlchemy 2.x | ORM and database access |
 | SQLite | Data persistence |
-| uv | Python project and dependency management |
+| uv | Dependency and environment management |
 | pytest | Automated testing |
 | pytest-cov | Test coverage |
 | Ruff | Linting and formatting |
 | mypy | Static type checking |
 | GitHub Actions | Continuous Integration |
 
-## 🏗️ Architecture
+## Architecture
 
-The project follows Clean Architecture principles, organized into four main layers:
+LibraCore follows **Clean Architecture** principles, separating business rules from application orchestration, infrastructure, and presentation.
 
 ```text
 src/libracore/
-├── domain/           # Business entities and rules
-├── application/      # Use cases and interfaces
-├── infrastructure/   # Persistence and external adapters
-└── presentation/     # Streamlit user interface
+├── domain/
+│   ├── entities/
+│   ├── value_objects/
+│   ├── services/
+│   └── exceptions/
+│
+├── application/
+│   ├── dto/
+│   ├── interfaces/
+│   ├── exceptions/
+│   └── use_cases/
+│
+├── infrastructure/
+│   ├── persistence/
+│   └── time/
+│
+├── presentation/
+│   └── streamlit/
+│       ├── pages/
+│       ├── components/
+│       ├── app.py
+│       ├── container.py
+│       └── dependencies.py
+│
+├── bootstrap.py
+└── config.py
 ```
 
-Each layer has a clearly defined responsibility, with dependencies pointing inward toward the domain.
+### Architectural Principles
 
-## 🚀 Getting Started
+- **Domain independence:** Business rules do not depend on frameworks or persistence technologies.
+- **Dependency inversion:** Application services rely on interfaces rather than concrete infrastructure implementations.
+- **Repository Pattern:** Persistence operations are abstracted behind repository interfaces.
+- **Unit of Work:** Database transactions are managed through a dedicated abstraction.
+- **Dependency Injection:** Application dependencies are assembled through a central bootstrap mechanism.
+- **DTOs:** Data transfer objects separate application results from domain entities.
+
+## Business Rules
+
+The domain layer enforces important library rules:
+
+- A book cannot have more than one active loan.
+- A returned loan cannot be returned again.
+- The due date must be later than the borrowing date.
+- Archived books and readers cannot participate in new loans.
+- Overdue status is calculated dynamically using the current date.
+- ISBN and email values are validated through dedicated Value Objects.
+
+## Getting Started
 
 ### Prerequisites
 
-- Python 3.12+
-- uv
+- Python 3.12 or later
+- [uv](https://docs.astral.sh/uv/)
 - Git
 
 ### Installation
@@ -71,75 +120,77 @@ git clone https://github.com/ezzobali/libracore.git
 cd libracore
 ```
 
-Install project dependencies:
+Install the project and development dependencies:
 
 ```bash
-uv sync --all-groups
+uv sync --locked --all-groups
 ```
 
-### Run the application
+### Run the Application
 
 ```bash
 uv run streamlit run src/libracore/presentation/streamlit/app.py
 ```
 
-## 🧪 Quality Checks
+The application uses SQLite by default and creates its database tables during initialization.
 
-Run the automated tests:
+To configure a different database URL, set the `LIBRACORE_DATABASE_URL` environment variable.
+
+## Testing and Code Quality
+
+Run the complete test suite with coverage:
 
 ```bash
 uv run pytest --cov --cov-report=term-missing
 ```
 
-Run Ruff:
+Run Ruff linting:
 
 ```bash
 uv run ruff check .
+```
+
+Check code formatting:
+
+```bash
 uv run ruff format --check .
 ```
 
-Run strict static type checking:
+Run static type checking:
 
 ```bash
 uv run mypy src
 ```
 
-## 🗺️ Development Roadmap
+## Continuous Integration
 
-- [x] Initial project setup.
-- [x] Clean Architecture skeleton.
-- [x] Development tools configuration.
-- [x] Initial automated test.
-- [x] GitHub Actions CI workflow definition.
-- [ ] Domain model implementation.
-- [ ] Application use cases.
-- [ ] SQLite persistence implementation.
-- [ ] Streamlit interface.
-- [ ] Integration and functional tests.
+GitHub Actions automatically runs the project's quality checks on pushes and pull requests targeting the `main` and `develop` branches.
 
-## 📐 Engineering Principles
+The CI workflow verifies:
 
-LibraCore follows these engineering principles:
+- Dependency installation using the committed lockfile.
+- Ruff linting and formatting.
+- Strict mypy type checking.
+- Automated tests and coverage reporting.
 
-- Business rules remain independent of frameworks.
-- Dependencies are managed through explicit interfaces.
-- Domain logic is tested independently.
-- Infrastructure details do not leak into the domain.
-- Code quality is continuously verified through automation.
+## Engineering Practices
 
-## 📌 Project Status
+The project is developed with an emphasis on:
 
-**Early development — Initial project foundation.**
+- Test-Driven Development (Red – Green – Refactor).
+- SOLID principles.
+- Clean Architecture.
+- Explicit interfaces and dependency injection.
+- Automated quality checks.
+- Separation of unit and integration tests.
+- Conventional Commits and structured Git workflows.
 
-Features and architecture are being implemented incrementally using a test-driven development approach.
+## Project Scope
 
-## 📄 License
+LibraCore focuses on the core workflows of a single-library management system.
 
-License to be defined.
+Authentication, notifications, penalties, REST APIs, and multi-user support are outside the current project scope.
 
+## License
 
-## Run the application
-
-```powershell
-uv run streamlit run src/libracore/presentation/streamlit/app.py
-```
+No license has been specified yet. All rights are reserved by default until a license is added.
